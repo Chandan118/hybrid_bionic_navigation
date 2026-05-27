@@ -1,0 +1,149 @@
+# Hybrid Bionic Navigation Configuration
+# ======================================
+
+# System Configuration
+SYSTEM:
+  platform: "jetson_orin_nano"
+  ros2_namespace: "/hbn"
+  log_level: "INFO"
+  data_rate: 30  # Hz
+
+# Camera Configuration
+CAMERA:
+  type: "realsense"  # realsense, usb_cam, video
+  device_id: 0
+  resolution: [640, 480]
+  fps: 30
+  enable_depth: true
+  enable_rgb: true
+  exposure: -1  # auto
+  white_balance: -1  # auto
+
+# LiDAR Configuration
+LIDAR:
+  type: "rplidar"  # rplidar, hokuyo, simulation
+  serial_port: "/dev/ttyUSB0"
+  baudrate: 115200
+  scan_rate: 10  # Hz
+  angle_min: -3.14159  # radians
+  angle_max: 3.14159
+  range_min: 0.15  # meters
+  range_max: 12.0
+  samples: 360
+
+# IMU Configuration
+IMU:
+  type: "mpu6050"  # mpu6050, bno055, simulation
+  serial_port: "/dev/ttyUSB1"
+  baudrate: 115200
+  sample_rate: 100  # Hz
+  accel_range: 2  # +/- 2g
+  gyro_range: 250  # +/- 250 deg/s
+  
+  # Calibration offsets (will be auto-calibrated)
+  accel_bias: [0.0, 0.0, 0.0]
+  gyro_bias: [0.0, 0.0, 0.0]
+
+# Sensor Fusion Configuration
+FUSION:
+  algorithm: "ekf"  # ekf, ukf, complementary
+  publish_rate: 50  # Hz
+  
+  # Process noise (tuned for wheeled robot)
+  process_noise_position: 0.01
+  process_noise_orientation: 0.01
+  process_noise_velocity: 0.1
+  
+  # Measurement noise
+  measurement_noise_camera: 0.05
+  measurement_noise_lidar: 0.02
+  measurement_noise_imu: 0.1
+
+# Bionic Navigation Configuration
+BIONIC:
+  # Ant-inspired path integration
+  ant_colony_optimization:
+    enabled: true
+    pheromone_decay: 0.95
+    pheromone_deposit: 1.0
+    evaporation_rate: 0.1
+    
+  # Rat-inspired place cells
+  place_cells:
+    enabled: true
+    grid_resolution: 0.1  # meters
+    activation_threshold: 0.3
+    learning_rate: 0.01
+    
+  # Bee-inspired landmark matching
+  landmark_matching:
+    enabled: true
+    min_landmarks: 5
+    max_distance: 2.0  # meters
+    match_threshold: 0.8
+
+# SLAM Configuration
+SLAM:
+  algorithm: "cartographer"  # cartographer, gmapping, hector
+  map_resolution: 0.05  # meters per pixel
+  map_size: [100, 100]  # meters
+  submap_size: 3  # meters
+  
+  # Loop closure
+  loop_closure_enabled: true
+  loop_closure_threshold: 0.6
+  
+  # Initial pose
+  initial_pose: [0.0, 0.0, 0.0]  # x, y, theta
+
+# Navigation Configuration
+NAVIGATION:
+  # Motion constraints
+  max_linear_velocity: 0.5  # m/s
+  max_angular_velocity: 1.0  # rad/s
+  acceleration_limit: 0.5  # m/s^2
+  
+  # Goal tolerance
+  xy_goal_tolerance: 0.3  # meters
+  yaw_goal_tolerance: 0.2  # radians
+  
+  # Obstacle avoidance
+  obstacle_threshold: 0.5  # meters
+  inflation_radius: 0.3  # meters
+  
+  # Recovery behaviors
+  recovery_enabled: true
+  max_recovery_attempts: 3
+
+# Experiments Configuration
+EXPERIMENTS:
+  data_collection: true
+  save_trajectories: true
+  save_maps: true
+  benchmark_mode: false
+  
+  # Test scenarios
+  scenarios:
+    - name: "straight_line"
+      trials: 20
+    - name: "90_degree_turn"
+      trials: 20
+    - name: "obstacle_avoidance"
+      trials: 20
+    - name: "loop_closure"
+      trials: 20
+
+# Hardware Interface
+HARDWARE:
+  robot_type: "differential_drive"  # differential_drive, ackermann, omnidirectional
+  wheel_base: 0.3  # meters
+  wheel_radius: 0.05  # meters
+  encoder_ticks_per_rev: 360
+  
+  # Motor control
+  motor_port: "/dev/ttyACM0"
+  motor_baudrate: 115200
+  
+  # Safety limits
+  max_current: 2.0  # Amperes
+  estop_enabled: true
